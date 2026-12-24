@@ -17,7 +17,9 @@
       <section id="shipInfo">
         <div class="frame" id="captain"></div>
         <div id="stats" class="frame">
-          <div class="name">黑糖号 <b id="lvl">Lv.1</b></div>
+          <div class="name">
+            <span id="vessel">黑糖号</span> <b id="lvl">Lv.1</b>
+          </div>
           <div class="meter">
             <i id="heart"></i>
             <div class="bar">
@@ -36,7 +38,10 @@
         <div id="timer">00:45</div>
       </section>
       <div id="nav">
-        <div class="frame cash"><i id="coin"></i><span id="money">0</span></div>
+        <button class="frame cash" id="trade" title="漂流商船 B">
+          <i id="coin"></i><span id="money">0</span
+          ><span class="shopLabel">商船</span>
+        </button>
         <button
           class="frame"
           id="sound"
@@ -76,7 +81,11 @@
           <i id="blast"></i><em></em><small>E</small>
         </button>
       </div>
+      <div id="mission" class="frame" hidden>
+        <b id="job"></b><span id="progress"></span><span id="remaining"></span>
+      </div>
       <div id="hint" class="frame">
+        <button id="dock" title="选择船只和难度">船坞换船</button>
         <div class="keyset">
           <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>
         </div>

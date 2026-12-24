@@ -36,6 +36,19 @@ test("离线页面支持开航、暂停、重开和触控", { timeout: 30000 }, 
       globalThis.document.querySelector("#captain canvas") &&
       globalThis.document.querySelector("#ocean").width > 300,
   );
+  await page.click("#dock");
+  assert.equal(await page.locator("#ships button").count(), 4);
+  assert.ok(await page.locator("#ships button").last().isDisabled());
+  await page.getByText("黑潮", { exact: true }).click();
+  await page.click("#ships button:nth-child(2)");
+  assert.equal(await page.textContent("#vessel"), "薄荷号");
+  assert.equal(await page.textContent("#health"), "85 / 85");
+  assert.match(await page.textContent("#stage"), /黑潮/);
+  await page.keyboard.press("b");
+  assert.equal(await page.locator("#goods button:disabled").count(), 3);
+  await page.getByText("联动图鉴", { exact: true }).click();
+  assert.equal(await page.locator(".recipe").count(), 6);
+  await page.keyboard.press("Escape");
   await page.keyboard.press("d");
   await page.keyboard.press("Space");
   await page.waitForSelector("#speed em:visible");
@@ -58,5 +71,17 @@ test("离线页面支持开航、暂停、重开和触控", { timeout: 30000 }, 
   await page.waitForSelector("#hint", { state: "hidden" });
   await page.tap("#burst");
   await page.waitForSelector("#burst em:visible");
+  // Reload the built game with an existing captain's log, as on a return visit.
+  await page.evaluate(() =>
+    globalThis.localStorage.setItem(
+      "starwake.voyages",
+      JSON.stringify({ missions: 3, victories: [0, 2, 0, 0] }),
+    ),
+  );
+  await page.reload();
+  await page.tap("#dock");
+  assert.match(await page.locator("#ships button").nth(1).textContent(), /★★/);
+  await page.locator("#ships button").last().tap();
+  assert.equal(await page.textContent("#vessel"), "锦鲤号");
   assert.deepEqual(errors, []);
 });

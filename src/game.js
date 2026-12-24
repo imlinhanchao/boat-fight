@@ -1,3 +1,5 @@
+import { ships, newVoyage } from "./voyage.js";
+import { missionStep } from "./missions.js";
 import { gold } from "./pixels.js";
 import { $, canvas, ctx } from "./canvas.js";
 import { sound } from "./audio.js";
@@ -27,6 +29,10 @@ function resize() {
   if (state.mode === "ready") reset();
 }
 function reset() {
+  const ship = ships[state.ship];
+  state.voyage = newVoyage();
+  state.mines = [];
+  state.arcs = [];
   state.player = {
     x: 0,
     y: 0,
@@ -35,8 +41,8 @@ function reset() {
     dx: 1,
     dy: 0,
     face: 1,
-    hp: 100,
-    max: 100,
+    hp: ship.hp,
+    max: ship.hp,
     level: 1,
     xp: 0,
     need: 10,
@@ -48,10 +54,14 @@ function reset() {
     dash: 0,
     boost: 0,
     blast: 0,
-    mods: {},
+    mods: state.ship === 3 ? { fleet: 1 } : {},
+    rounds: 0,
+    shield: false,
+    shieldCD: 0,
+    orbAngle: 0,
     damage: 11,
-    delay: 0.67,
-    speed: 81,
+    delay: ship.delay,
+    speed: ship.speed,
     range: 200,
     magnet: 48,
     salvo: 1,
@@ -100,11 +110,14 @@ function reset() {
     addLoot(w * x, h * y, type);
   buildSea();
   $("hint").hidden = false;
+  $("dock").hidden = false;
+  $("mission").hidden = true;
   $("notice").hidden = true;
 }
 function collect(dt, upgrade) {
   for (let a of state.loot) {
-    if (abs(a.x - state.player.x) > max(200, state.player.magnet)) continue;
+    if (!a.pull && abs(a.x - state.player.x) > max(200, state.player.magnet))
+      continue;
     let d = dist(state.player, a);
     if (a.kind === "xp" && d < state.player.magnet) a.pull = true;
     if (a.pull && d > 16) {
@@ -135,7 +148,7 @@ function collect(dt, upgrade) {
   if (state.mode === "play" && state.player.xp >= state.player.need) {
     state.player.xp -= state.player.need;
     state.player.level++;
-    state.player.need += 4;
+    state.player.need += 6;
     upgrade(false);
   }
 }
@@ -166,20 +179,40 @@ function step(dt, { upgrade, over }) {
           " 波 · " +
           ["", "", "鲸落浅湾", "暴雨海峡", "幽冥暗潮"][state.wave],
       );
-      addLoot(state.player.x + 60, state.player.y + 60, "chest");
+      addLoot(state.player.x + 60, state.player.y + 60, "barrel");
+    }
+  }
+  // Black tide marks a line across the current heading. Move through the gaps before it breaks.
+  if (state.hard && state.wave < 5) {
+    state.voyage.surge -= dt;
+    if (state.voyage.surge <= 0) {
+      const p = state.player;
+      if (!state.voyage.warned) {
+        say("黑潮追击 · 驶离红圈");
+        state.voyage.warned = true;
+      }
+      for (let j = -2; j <= 2; j++)
+        state.hazards.push({
+          x: p.x - p.dy * j * 65,
+          y: p.y + p.dx * j * 65,
+          t: 1.32,
+        });
+      state.voyage.surge = 8 - state.wave;
     }
   }
   state.nextSpawn -= dt;
   if (state.nextSpawn <= 0 && state.enemies.length < 45) {
     spawn();
     state.nextSpawn =
-      state.wave === 5 ? 2 : rand(0.77, 1.26) * (1.56 - state.wave * 0.28);
+      (state.wave === 5 ? 2 : rand(0.77, 1.26) * (1.56 - state.wave * 0.28)) *
+      (state.hard ? 0.76 : 1);
   }
   player(dt);
   monsters(dt);
   if (state.boss && state.boss.hp <= 0) return over(true);
   if (!state.player.hp) return over(false);
-  collect(dt, upgrade);
+  missionStep(dt, upgrade);
+  if (state.mode === "play") collect(dt, upgrade);
   for (let q of state.particles) {
     q.life -= dt;
     q.x += dt * q.vx;

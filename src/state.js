@@ -1,5 +1,12 @@
+import { loadLog } from "./voyage.js";
 const state = {
   mode: "ready",
+  ship: 0,
+  hard: false,
+  log: loadLog(),
+  voyage: null,
+  mines: [],
+  arcs: [],
   previous: null,
   keys: {},
   touch: null,

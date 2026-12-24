@@ -1,3 +1,4 @@
+import { ships } from "./voyage.js";
 import { max, min } from "./math.js";
 import { mod } from "./combat.js";
 import { state } from "./state.js";
@@ -7,13 +8,30 @@ function txt(id, v) {
   if (el.textContent !== String(v)) el.textContent = v;
 }
 function updateHud() {
+  txt("vessel", ships[state.ship].name);
+  const task = state.voyage.task;
+  $("mission").hidden = !task;
+  if (task) {
+    txt("job", task.title);
+    txt(
+      "progress",
+      task.kind === "hunt"
+        ? Math.max(0, Math.ceil((100 * task.target.hp) / task.target.max)) + "%"
+        : Math.floor(task.progress) +
+            "/" +
+            task.goal +
+            (task.kind === "beacon" ? "秒" : ""),
+    );
+    txt("remaining", Math.ceil(task.left) + "s");
+  }
   txt("lvl", "Lv." + state.player.level);
   txt("health", state.player.hp + " / " + state.player.max);
   txt("money", state.player.coins);
   $("hp").style.width =
     min(100, (state.player.hp / state.player.max) * 100) + "%";
-  $("exp").style.width = (state.player.xp / state.player.need) * 100 + "%";
-  txt("stage", "第 " + state.wave + " 波");
+  $("exp").style.width =
+    min(100, (state.player.xp / state.player.need) * 100) + "%";
+  txt("stage", (state.hard ? "黑潮 " : "第 ") + state.wave + " 波");
   txt(
     "timer",
     state.wave === 5

@@ -2,10 +2,12 @@ import { soundIcon } from "./ui.js";
 import { hypot } from "./math.js";
 import { ability, begin } from "./combat.js";
 import { $, canvas } from "./canvas.js";
-import { pause } from "./menu.js";
+import { pause, dock, shop } from "./menu.js";
 import { state } from "./state.js";
 import { music, soundtrack, tracks } from "./audio.js";
 $("pause").onclick = pause;
+$("dock").onclick = dock;
+$("trade").onclick = shop;
 $("auto").onclick = pause;
 // A touch immediately after a drag may not synthesize a click.
 for (const [id, skill] of [
@@ -34,6 +36,8 @@ addEventListener("keydown", (e) => {
     e.preventDefault();
   if (e.repeat) return;
   if (e.code === "Escape" || e.code === "KeyP") pause();
+  if (e.code === "KeyB") shop();
+  if (e.code === "KeyC" && state.mode === "ready") dock();
   if (e.code === "KeyM") $("sound").click();
   if (/^(Key[WASD]|Arrow(Left|Right|Up|Down))$/.test(e.code)) {
     begin();

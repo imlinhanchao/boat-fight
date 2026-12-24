@@ -1,5 +1,24 @@
 export const upgrades = [
   {
+    id: "orb",
+    name: "环轨锯刃",
+    desc: "增加一枚绕船旋转的锯刃，接触时反复造成伤害",
+    limit: 3,
+  },
+  {
+    id: "mine",
+    name: "深水炸弹",
+    desc: "每次冲刺结束后布雷，升级增加爆炸伤害",
+    limit: 3,
+  },
+  {
+    id: "crit",
+    name: "鹰眼瞭望",
+    desc: "炮弹造成双倍伤害的概率 +15%",
+    limit: 4,
+  },
+
+  {
     id: "gun",
     name: "重型炮弹",
     desc: "每发伤害 +7",

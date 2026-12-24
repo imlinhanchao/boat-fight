@@ -14,16 +14,23 @@ import {
 } from "./math.js";
 import { state } from "./state.js";
 function makeEnemy(kind, x, y) {
-  let hp = [8 + state.wave * 7, 5 + state.wave * 3, 36 + state.wave * 24, 3200][
-    kind
-  ];
+  let hp = [
+    8 + state.wave * 7,
+    5 + state.wave * 3,
+    36 + state.wave * 24,
+    4600,
+    19 + state.wave * 8,
+    9 + state.wave * 4,
+    200 + state.wave * 120,
+  ][kind];
+  if (state.hard) hp = Math.ceil(hp * (1.3 + state.wave * 0.11));
   let e = {
     x,
     y,
     kind,
     hp,
     max: hp,
-    r: [15, 10, 21, 37][kind],
+    r: [15, 10, 21, 37, 14, 10, 23][kind],
     cd: rand(1, 3),
     phase: rand(0, 6),
     flash: 0,
@@ -88,6 +95,8 @@ function spawn() {
       : Math.random() < 0.46
         ? 0
         : 1;
+  if (state.wave >= 2 && Math.random() < 0.24)
+    type = Math.random() < 0.5 ? 4 : 5;
   makeEnemy(type, x, y);
 }
 

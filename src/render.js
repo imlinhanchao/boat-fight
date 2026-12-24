@@ -1,3 +1,9 @@
+import {
+  drawBeast,
+  drawEquipment,
+  drawTarget,
+  drawMarker,
+} from "./encounters.js";
 import { drawWater, sparkle, weather } from "./ocean.js";
 import { escort, mod } from "./combat.js";
 import {
@@ -5,7 +11,7 @@ import {
   bossFrames,
   chest,
   ghostFrames,
-  heroFrames,
+  fleets,
   squidFrames,
 } from "./art.js";
 import { $, ctx, g, setContext } from "./canvas.js";
@@ -95,6 +101,12 @@ function drawMap() {
       R(y + sin(a - 2.5) * f * 0.86),
     );
   }
+  if (state.voyage.task) {
+    const point = state.voyage.task.target;
+    const a = angle(state.player, point),
+      r = min(27, dist(state.player, point) / 8);
+    sparkle(42 + cos(a) * r, 42 + sin(a) * r, 3, "#66ffda");
+  }
   arrow(atan2(state.player.dy, state.player.dx), 0, 7, white);
   if (state.boss && dist(state.boss, state.player) > 240)
     arrow(angle(state.player, state.boss), 27, 6, red);
@@ -157,6 +169,7 @@ function draw() {
       poly("#1eb9ff", x, y - 3, x + 3, y, x, y + 4, x - 2, y);
     }
   }
+  drawTarget(l, t);
   for (let h of state.hazards) {
     let x = h.x - l,
       y = h.y - t;
@@ -187,7 +200,10 @@ function draw() {
       k = e.kind;
     if (x < -60 || x > state.width + 60 || y < -50 || y > state.height + 95)
       continue;
-    if (k === 1 || k === 3) {
+    if (k >= 4) {
+      foam(x, y + 4, k === 6 ? 23 : 12);
+      drawBeast(e, x, y);
+    } else if (k === 1 || k === 3) {
       if (e.shield > 0) {
         glow(x, y - 20, 70, "#a4ffff", 0.74);
         g.strokeStyle = "#a6fffb";
@@ -237,13 +253,21 @@ function draw() {
   }
   foam(x, y + 6, 32);
   if (state.player.immune > 0 && F(state.time * 10) % 2) g.globalAlpha = 0.55;
-  stamp(heroFrames[frame], x - 37, y - 57, state.player.face < 0);
+  stamp(fleets[state.ship][frame], x - 37, y - 57, state.player.face < 0);
   g.globalAlpha = 1;
   for (let j = 0; j < mod("fleet"); j++) {
     let f = escort(j);
     foam(f.x - l, f.y - t + 3, 14);
-    scaled(heroFrames[frame], f.x - l, f.y - t, 33, 32, state.player.face < 0);
+    scaled(
+      fleets[state.ship][frame],
+      f.x - l,
+      f.y - t,
+      33,
+      32,
+      state.player.face < 0,
+    );
   }
+  drawEquipment(l, t);
   for (let s of state.shots) {
     let x = s.x - l,
       y = s.y - t;
@@ -263,6 +287,10 @@ function draw() {
     } else {
       oval(x, y, 3, 3, ink);
       oval(x - 1, y - 1, 1, 1, "#becde1");
+      if (s.target || s.flame) {
+        glow(x, y, 9, s.flame ? "#ff7429" : "#27edff");
+        oval(x, y, 2, 2, s.flame ? gold : white);
+      }
     }
   }
   for (let q of state.rings) {
@@ -310,6 +338,7 @@ function draw() {
       "#fff5c883",
     );
   }
+  drawMarker(l, t);
   drawMap();
 }
 

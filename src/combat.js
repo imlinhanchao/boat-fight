@@ -1,3 +1,4 @@
+import { hasCombo } from "./voyage.js";
 import { $ } from "./canvas.js";
 import { red } from "./pixels.js";
 import { addLoot, makeEnemy } from "./world.js";
@@ -27,8 +28,9 @@ function begin() {
   if (state.mode !== "ready") return;
   state.mode = "play";
   $("hint").hidden = true;
+  $("dock").hidden = true;
   soundtrack();
-  say("击沉敌舰，收集蓝晶升级");
+  say("收集蓝晶升级 · 点击金币逛商船");
 }
 function mod(k) {
   return state.player.mods[k] || 0;
@@ -77,12 +79,18 @@ function hit(e, d) {
   label(e.x, e.y - e.r, "#ffed9c", R(d));
   if (e.hp <= 0) {
     state.kills++;
+    if (state.ship === 3 && Math.random() < 0.1)
+      addLoot(e.x + 12, e.y, "barrel");
+    if (e.kind === 5) {
+      for (let i = 0; i < 6; i++) fire(e, (i * tau) / 6, true, 42);
+      ripple(e.x, e.y, 30, "#ff759c");
+    }
     sound(4, 0.24);
     effect(e.x, e.y, "#ff7f32", 20, 60, 0.65);
     effect(e.x, e.y, "#fff4c0", 14, 57);
     ripple(e.x, e.y, e.r * 1.8, "#8ffffa");
     addLoot(e.x, e.y, "xp");
-    if (e.kind === 2 && ++state.eliteKills % 7 === 0)
+    if (e.kind === 2 && ++state.eliteKills % (state.hard ? 14 : 10) === 0)
       addLoot(e.x + 11, e.y, "chest");
     state.player.coins += (e.kind === 2 ? 10 : 2) + mod("bounty") * 2;
     if (mod("heal") && state.kills % 4 === 0) heal(mod("heal") * 2);
@@ -102,7 +110,14 @@ function heal(n) {
 function hurt(n) {
   if (state.player.immune > 0 || state.player.dash > 0 || state.player.hp <= 0)
     return;
-  n = max(1, n - mod("armor") * 2);
+  if (state.player.shield) {
+    state.player.shield = false;
+    state.player.shieldCD = 15;
+    state.player.immune = 0.8;
+    ripple(state.player.x, state.player.y, 42, "#88edff");
+    return;
+  }
+  n = max(1, n + (state.hard ? 4 : 0) - mod("armor") * 2);
   state.player.hp = max(0, state.player.hp - n);
   state.player.immune = 1.05;
   state.shake = 5;
@@ -128,12 +143,15 @@ function ability(id) {
       state.player.dy = y / hypot(x, y);
     }
     state.player.dash = 0.29;
-    state.player.boost = 3.4 - mod("dash") * 0.55;
+    state.player.boost =
+      (3.4 - mod("dash") * 0.55) * (state.ship === 1 ? 0.65 : 1);
+    if (state.ship === 1) dropMine();
     state.player.immune = 0.55;
     sound(3, 0.6);
     ripple(state.player.x, state.player.y, 32, "#76faff");
   } else if (id === 2 && state.player.blast <= 0) {
-    state.player.blast = 10 - mod("storm") * 1.6;
+    state.player.blast =
+      (10 - mod("storm") * 1.6) * (state.ship === 2 ? 0.65 : 1);
     state.shake = 4;
     sound(2);
     sound(3);
@@ -144,9 +162,12 @@ function ability(id) {
         hit(e, 35 + mod("storm") * 18);
         lightning(e);
       }
+    const before = state.shots.length;
     state.shots = state.shots.filter(
       (s) => !s.bad || !near(s, state.player, 140),
     );
+    if (state.ship === 2 && before > state.shots.length)
+      heal(3 * (before - state.shots.length));
   }
 }
 function lightning(e) {
@@ -171,6 +192,17 @@ function cannon() {
     .sort((a, b) => dist(a, state.player) - dist(b, state.player));
   if (!targets.length) return;
   state.player.cd = state.player.delay;
+  if (state.ship === 0 && ++state.player.rounds % 4 === 0) {
+    for (let j of [-1, 1]) {
+      fire(
+        state.player,
+        angle(state.player, targets[0]) + j * 0.085,
+        false,
+        260,
+      );
+      Object.assign(state.shots.at(-1), { flame: true, pierce: 4 });
+    }
+  }
   sound(1, 0.27);
   effect(state.player.x, state.player.y - 5, "#ffefaa", 7, 48, 0.2);
   for (let i = 0; i < state.player.salvo; i++) {
@@ -179,6 +211,63 @@ function cannon() {
     state.shots.at(-1).life += 0.01 * i;
     state.shots.at(-1).y += i * 2;
   }
+}
+function combo(id) {
+  return hasCombo(state.player.mods, id);
+}
+function dropMine() {
+  const p = state.player;
+  state.mines.push({ x: p.x, y: p.y, life: 4, damage: 38 + 20 * mod("mine") });
+}
+export function orbAt(i) {
+  const a = state.player.orbAngle + (tau * i) / mod("orb");
+  return { x: state.player.x + cos(a) * 49, y: state.player.y + sin(a) * 49 };
+}
+function equipment(dt) {
+  const p = state.player;
+  if (combo("bastion") && (p.shieldCD -= dt) <= 0) p.shield = true;
+  if (mod("orb")) {
+    const enhanced = combo("orbit");
+    p.orbAngle += dt * (enhanced ? 4.5 : 3);
+    for (let i = 0; i < mod("orb"); i++) {
+      const point = orbAt(i);
+      if (enhanced)
+        state.shots = state.shots.filter((s) => !s.bad || !near(point, s, 12));
+      for (const e of state.enemies)
+        if ((e.sawUntil || 0) <= state.elapsed && near(point, e, e.r + 9)) {
+          hit(e, 16 + mod("gun") * 3);
+          e.sawUntil = state.elapsed + 0.26;
+        }
+    }
+  }
+  for (let m of state.mines) {
+    m.life -= dt;
+    if (m.life > 0 && !state.enemies.some((e) => near(e, m, 27))) continue;
+    m.life = 0;
+    ripple(m.x, m.y, 58, "#ffba5d");
+    effect(m.x, m.y, "#ff8d35", 22, 80);
+    sound(4);
+    for (const e of state.enemies) if (near(m, e, 58 + e.r)) hit(e, m.damage);
+  }
+  state.mines = state.mines.filter((m) => m.life > 0);
+  state.arcs = state.arcs.filter((a) => (a.life -= dt) > 0);
+}
+function afterDash() {
+  const p = state.player;
+  if (mod("mine")) dropMine();
+  if (!combo("tide")) return;
+  ripple(p.x, p.y, 102, "#61ffff");
+  for (let item of state.loot)
+    if (item.kind === "xp" && near(p, item, 330)) item.pull = true;
+  for (let e of state.enemies)
+    if (near(p, e, 102 + e.r)) {
+      hit(e, 30);
+      if (e.kind !== 3 && e.kind !== 6) {
+        const a = angle(p, e);
+        e.x += cos(a) * 35;
+        e.y += sin(a) * 35;
+      }
+    }
 }
 function player(dt) {
   let dx =
@@ -198,6 +287,7 @@ function player(dt) {
     state.player.dy = dy / len;
     if (dx) state.player.face = Math.sign(dx);
   }
+  const ending = state.player.dash > 0 && state.player.dash <= dt;
   let v = state.player.dash > 0 ? 315 : len ? state.player.speed : 0;
   for (let key of ["boost", "blast", "dash", "immune", "cd"])
     state.player[key] = max(0, state.player[key] - dt);
@@ -226,16 +316,21 @@ function player(dt) {
       16,
       0.65,
     );
+  if (ending) afterDash();
+  equipment(dt);
   if (state.player.cd <= 0) cannon();
   state.player.escort -= dt;
   if (state.player.escort <= 0 && mod("fleet")) {
-    state.player.escort = 0.82;
+    state.player.escort = combo("wing") ? 0.82 / 1.5 : 0.82;
     for (let j = 0; j < mod("fleet"); j++) {
       let f = escort(j),
         e = state.enemies
           .filter((e) => near(e, f, 200))
           .sort((a, b) => dist(a, f) - dist(b, f))[0];
-      if (e) fire(f, angle(f, e));
+      if (e) {
+        fire(f, angle(f, e));
+        if (combo("wing")) state.shots.at(-1).target = e;
+      }
     }
   }
 }
@@ -245,7 +340,7 @@ function monsters(dt) {
     let d = dist(e, state.player),
       a = angle(e, state.player),
       k = e.kind;
-    if (d > max(480, state.width + state.height) && k !== 3) {
+    if (d > max(480, state.width + state.height) && k !== 3 && k !== 6) {
       e.hp = 0;
       continue;
     }
@@ -261,9 +356,33 @@ function monsters(dt) {
         e.cd = 1.25;
       }
     }
-    let speed = [16, 29, 13, 17][k] + state.wave * 3;
+    let speed = [16, 29, 13, 17, 36, 23, 28][k] + state.wave * 3;
     if (k !== 1 && d < 104) speed = k === 3 ? -9 : 6;
     if (k === 1) a += 0.29 * sin(state.elapsed * 3 + e.phase);
+    if (k === 4) {
+      // Sharks commit to a heading before lunging.
+      if (e.wind > 0) {
+        e.wind -= dt;
+        speed = 0;
+        if (e.wind <= 0) e.lunge = 0.66;
+      } else if (e.lunge > 0) {
+        e.lunge -= dt;
+        a = e.heading;
+        speed = 245;
+      } else if (e.cd <= 0 && d < 140) {
+        e.wind = 0.84;
+        e.heading = a;
+        e.cd = 3.1;
+        speed = 0;
+      } else speed = 38;
+    }
+    if (k === 5) speed = 33;
+    if (k === 6) {
+      speed = 37;
+      a += d < 120 ? 1.87 : 0.4;
+      if (d > 340) speed = 60;
+    }
+    if (state.hard) speed *= 1.13;
     if (e.slow > 0) speed *= 0.48;
     e.x += cos(a) * speed * dt;
     e.y += sin(a) * speed * dt;
@@ -277,9 +396,9 @@ function monsters(dt) {
       if (state.player.dash > 0 && e.hit <= 0) {
         hit(e, 42 + 15 * mod("dash"));
         e.hit = 0.6;
-      } else hurt(k === 3 ? 25 : 13);
+      } else hurt(k === 3 ? 25 : k === 4 ? 18 : 13);
     }
-    if (e.cd <= 0 && k !== 1 && d < 198 && e.hp > 0) {
+    if (e.cd <= 0 && [0, 2, 3, 6].includes(k) && d < 198 && e.hp > 0) {
       e.cd =
         k === 3 ? (e.rage ? 1.42 : 2.12) : rand(2.8, 4.8) - state.wave * 0.21;
       if (k === 3) {
@@ -293,7 +412,18 @@ function monsters(dt) {
               y: state.player.y + sin(a) * 64 * s,
               t: 1.32,
             });
-        if (Math.random() < 0.5) makeEnemy(1, e.x + 30, e.y + 24);
+        if (Math.random() < 0.5) makeEnemy(e.rage ? 4 : 1, e.x + 30, e.y + 24);
+        if (state.hard && e.rage) {
+          for (const side of [-1, 1])
+            state.hazards.push({
+              x: state.player.x - sin(a) * 64 * side,
+              y: state.player.y + cos(a) * 64 * side,
+              t: 1.32,
+            });
+        }
+      } else if (k === 6) {
+        e.cd = 1.95;
+        for (let j = 0; j < 10; j++) fire(e, a + (tau * j) / 10, true, 56);
       } else if (k === 2) {
         for (let j = -1; j <= 1; j++) fire(e, a + j * 0.24, true, 63);
       } else fire(e, a, true, 55);
@@ -311,6 +441,11 @@ function monsters(dt) {
   }
   state.hazards = state.hazards.filter((h) => h.t > 0);
   for (let s of state.shots) {
+    if (s.target?.hp > 0) {
+      const aim = angle(s, s.target);
+      s.vx = cos(aim) * 215;
+      s.vy = sin(aim) * 215;
+    }
     s.x += s.vx * dt;
     s.y += s.vy * dt;
     s.life -= dt;
@@ -322,12 +457,25 @@ function monsters(dt) {
     } else
       for (let e of state.enemies) {
         if (e.hp <= 0 || s.hit.includes(e) || !near(e, s, e.r + 3)) continue;
-        hit(e, state.player.damage);
+        const damage =
+          state.player.damage * (Math.random() < mod("crit") * 0.15 ? 2 : 1);
+        if (e.slow > 0 && combo("chain")) {
+          const other = state.enemies.find(
+            (o) => o !== e && o.hp > 0 && near(e, o, 100),
+          );
+          if (other) {
+            hit(other, damage);
+            state.arcs.push({ from: e, to: other, life: 0.24 });
+          }
+        }
+        hit(e, damage);
         s.hit.push(e);
+        const nova = combo("nova") && s.hit.length > 1;
+        if (nova) ripple(e.x, e.y, 76, "#ffac62", 0.28);
         if (mod("bomb"))
           for (let b of state.enemies)
-            if (b !== e && near(e, b, 38))
-              hit(b, R(state.player.damage * mod("bomb") * 0.36));
+            if (b !== e && near(e, b, nova ? 76 : 38))
+              hit(b, R(damage * mod("bomb") * (nova ? 0.72 : 0.36)));
         if (s.pierce-- <= 0) {
           s.life = 0;
           break;

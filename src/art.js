@@ -68,10 +68,15 @@ function flag(x, y, c, shade, n) {
   );
   line(x - 6, y, x - 2, y + 1, "#ff9255");
 }
-function sail(x, y, w, h, enemy, mark, n) {
+function sail(x, y, w, h, enemy, mark, n, style = 0) {
   const colors = enemy
     ? ["#402263", "#673595", "#9850bc", "#cd78ee"]
-    : ["#b05230", "#dc8744", "#ffcc74", "#fff2b8"];
+    : [
+        ["#b05230", "#dc8744", "#ffcc74", "#fff2b8"],
+        ["#116987", "#099388", "#47e8b2", "#baffdc"],
+        ["#522581", "#783bd1", "#b489fa", "#f4cdff"],
+        ["#b52b32", "#e74736", "#ff7953", "#ffec9f"],
+      ][style];
   for (let j = 0; j < h; j++) {
     let t = j / h,
       b = sin(t * PI),
@@ -84,7 +89,13 @@ function sail(x, y, w, h, enemy, mark, n) {
     if (j > 0 && j < h - 4)
       box(left + 4, y + j, right - left - 6, 1, colors[3]);
     if (j === 2 || j === h - 3)
-      box(left, y + j, right - left + 1, 1, enemy ? "#ac69e5" : "#ed6041");
+      box(
+        left,
+        y + j,
+        right - left + 1,
+        1,
+        enemy ? "#ac69e5" : ["#ed6041", "#178fb5", "#783bd1", "#f03533"][style],
+      );
   }
   line(x - 3, y - 1, x + w + 2, y - 1, ink, 2);
   line(x - 2, y - 1, x + w + 1, y - 1, "#985330");
@@ -111,7 +122,7 @@ function sail(x, y, w, h, enemy, mark, n) {
     else cat(x + F(w / 2) - 3, y + F(h / 2) - 3, "#432439", "#ffce65");
   }
 }
-function ship(enemy, n) {
+function ship(enemy, n, style = 0) {
   return sprite(74, 72, () => {
     let wood = enemy ? "#41254e" : "#843521",
       trim = enemy ? "#ca70ed" : gold,
@@ -133,7 +144,13 @@ function ship(enemy, n) {
       box(x, y, 1, 49 - y, trim);
       box(x - 1, y, 3, 2, trim);
     }
-    flag(34, 5, enemy ? "#ae4fdd" : red, enemy ? "#581e7b" : "#a51436", n);
+    flag(
+      34,
+      5,
+      enemy ? "#ae4fdd" : [red, "#4affdc", "#cb76ff", "#ffda30"][style],
+      enemy ? "#581e7b" : "#a51436",
+      n,
+    );
     line(6, 37, 64, 51, ink);
     line(8, 42, 65, 49, ink);
     // Raised stern
@@ -262,10 +279,10 @@ function ship(enemy, n) {
       box(x, 41, 3, 4, trim);
       box(x + 1, 41, 2, 3, light);
     }
-    sail(10, 28, 12, 13, enemy, false, n);
-    sail(49, 26, 11, 16, enemy, false, n);
-    sail(26, 15, 17, 10, enemy, false, n);
-    sail(23, 27, 22, 18, enemy, true, n);
+    sail(10, 28, 12, 13, enemy, false, n, style);
+    sail(49, 26, 11, 16, enemy, false, n, style);
+    sail(26, 15, 17, 10, enemy, false, n, style);
+    sail(23, 27, 22, 18, enemy, true, n, style);
     box(31, 11, 8, 3, ink);
     box(32, 11, 6, 1, trim);
     box(34, 9, 2, 2, gold);
@@ -319,7 +336,10 @@ function squid(n, boss = false) {
     }
   });
 }
-const heroFrames = [-1, 0, 1, 0].map((n) => ship(false, n)),
+export const fleets = [0, 1, 2, 3].map((s) =>
+  [-1, 0, 1, 0].map((n) => ship(false, n, s)),
+);
+const heroFrames = fleets[0],
   ghostFrames = [-1, 0, 1, 0].map((n) => ship(true, n)),
   squidFrames = [0, 1, 2, 3, 4, 5].map((n) => squid(n)),
   bossFrames = [0, 1, 2, 3, 4, 5].map((n) => squid(n, true));

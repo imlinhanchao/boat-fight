@@ -466,10 +466,10 @@ p {
   .cash {
     position: absolute;
     right: 0;
-    top: 58px;
+    top: 54px;
   }
   #wave {
-    top: 75px;
+    top: 85px;
     transform: translateX(-50%) scale(0.7);
     border-radius: 6px;
     padding: 3px;
@@ -480,11 +480,11 @@ p {
     top: 16px;
   }
   #notice {
-    top: 23%;
+    top: max(183px, 23%);
     font-size: 17px;
   }
   #boss {
-    top: 134px;
+    top: 145px;
   }
   #abilities {
     left: auto;
@@ -631,4 +631,227 @@ p {
   #notice {
     top: max(110px, 18%);
   }
+}
+#nav #trade {
+  width: auto;
+  padding: 8px 12px;
+  gap: 8px;
+}
+.shopLabel {
+  font: bold 15px sans-serif;
+}
+#dock {
+  font-weight: bold;
+  color: #422523;
+  background: #ffcf64;
+  text-shadow: 0 1px #fff1b7;
+  border-radius: 3px;
+  padding: 5px 10px;
+  box-shadow: 0 2px #b45925;
+}
+#mission {
+  position: absolute;
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 16px;
+  white-space: nowrap;
+}
+#job,
+.owned,
+.linkHint {
+  color: #78ffe4;
+}
+#remaining {
+  color: #ffbb70;
+}
+#ships {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 17px 0;
+}
+.vessel {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  align-items: center;
+  gap: 4px;
+  text-align: left;
+  padding: 12px 8px;
+  background: #213654;
+  border: 2px solid #556990;
+  border-radius: 6px;
+}
+.vessel.selected {
+  border-color: #ffca5d;
+  background: #313958;
+}
+.vessel canvas {
+  grid-row: span 3;
+  width: 74px;
+  height: 72px;
+}
+.vessel span {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #c9e3ff;
+}
+.vessel small {
+  color: #ffe7b3;
+}
+.vessel:disabled,
+.sold {
+  filter: grayscale(0.9);
+  opacity: 0.67;
+}
+button:disabled {
+  cursor: default;
+}
+#goods button:disabled small {
+  color: #ffa898;
+}
+#goods button:disabled:hover {
+  filter: none;
+}
+#goods button small:not(.linkHint) {
+  margin-top: auto;
+}
+#goods button:enabled small:not(.linkHint) {
+  color: gold;
+}
+#modal .row {
+  flex-wrap: wrap;
+}
+.recipe {
+  display: grid;
+  grid-template-columns: 100px auto;
+  align-items: center;
+  text-align: left;
+  background: #263550;
+  border-left: 4px solid #445675;
+  gap: 8px;
+  padding: 10px;
+  font-size: 15px;
+  margin: 6px 0;
+}
+.recipe.active {
+  border-color: #78ffe4;
+  background: #173e45;
+}
+.recipe small {
+  display: block;
+  color: #c9d8ef;
+  margin-top: 4px;
+}
+@media (max-width: 1020px) {
+  #hint {
+    gap: 8px;
+    padding: 10px 13px;
+  }
+  #mission {
+    bottom: 22px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 950px) {
+  #hint {
+    bottom: 111px;
+  }
+}
+@media (max-width: 760px) {
+  #mission {
+    bottom: 108px;
+    padding: 7px 12px;
+    gap: 9px;
+  }
+  #ships {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .vessel {
+    padding: 6px;
+    grid-template-columns: 60px auto;
+  }
+  .vessel canvas {
+    width: 56px;
+    height: 55px;
+  }
+  .recipe {
+    grid-template-columns: 66px auto;
+    font-size: 13px;
+  }
+  #hint {
+    bottom: 112px;
+  }
+}
+@media (max-height: 500px) and (min-width: 591px) {
+  #ships {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin: 6px 0;
+  }
+  .vessel {
+    padding: 5px;
+    grid-template-columns: 60px auto;
+  }
+  .vessel canvas {
+    width: 54px;
+    height: 53px;
+  }
+  #hint {
+    bottom: 10px;
+    scale: 0.83;
+    transform-origin: left bottom;
+  }
+  #mission {
+    bottom: 15px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 590px) {
+  #nav #trade {
+    padding: 7px 9px;
+  }
+  .shopLabel {
+    font-size: 14px;
+  }
+  #mission {
+    font-size: 13px;
+  }
+}
+#nav #trade {
+  white-space: nowrap;
+}
+#trade #coin {
+  flex-shrink: 0;
+}
+@media (max-width: 590px) {
+  #nav #trade {
+    width: max-content;
+    gap: 6px;
+  }
+  #mission {
+    bottom: 110px;
+  }
+}
+@media (max-width: 360px) {
+  #nav #trade {
+    top: 55px;
+  }
+  #wave {
+    top: 86px;
+  }
+  #notice {
+    font-size: 14px;
+    top: 162px;
+  }
+  #boss {
+    top: 145px;
+  }
+}
+#stage {
+  white-space: nowrap;
 }
