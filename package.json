@@ -1,0 +1,24 @@
+{
+  "name": "starwake",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "node build.mjs --serve",
+    "build": "node build.mjs",
+    "lint": "eslint src tests build.mjs",
+    "format": "prettier --write src tests build.mjs eslint.config.js",
+    "test": "node --test",
+    "check": "npm run lint && npm run build && npm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3"
+  }
+}

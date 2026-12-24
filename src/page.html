@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <title>喵勒比海 · 黑糖号</title>
+    <style>
+      /*STYLE*/
+    </style>
+  </head>
+  <body>
+    <canvas id="ocean" aria-label="喵勒比海"></canvas>
+    <div id="hud">
+      <section id="shipInfo">
+        <div class="frame" id="captain"></div>
+        <div id="stats" class="frame">
+          <div class="name">黑糖号 <b id="lvl">Lv.1</b></div>
+          <div class="meter">
+            <i id="heart"></i>
+            <div class="bar">
+              <div id="hp"></div>
+              <strong id="health">100 / 100</strong>
+            </div>
+          </div>
+          <div class="meter xp">
+            <i id="gem"></i>
+            <div class="bar"><div id="exp"></div></div>
+          </div>
+        </div>
+      </section>
+      <section id="wave" class="frame">
+        <div><span id="mark"></span><b id="stage">第 1 波</b></div>
+        <div id="timer">00:45</div>
+      </section>
+      <div id="nav">
+        <div class="frame cash"><i id="coin"></i><span id="money">0</span></div>
+        <button
+          class="frame"
+          id="sound"
+          aria-label="开关声音"
+          title="声音 M"
+        ></button
+        ><button
+          class="frame"
+          id="pause"
+          title="暂停 Esc"
+          aria-label="暂停"
+        ></button>
+      </div>
+      <div id="abilities">
+        <button
+          id="auto"
+          class="slot frame"
+          aria-label="查看舰船属性"
+          title="舰炮 · 查看属性"
+        >
+          <i id="gun"></i><small id="gunLevel">Lv.1</small>
+        </button>
+        <button
+          id="speed"
+          class="slot frame"
+          aria-label="破浪冲刺"
+          title="破浪冲刺 空格"
+        >
+          <i id="dash"></i><em></em><small>空格</small>
+        </button>
+        <button
+          id="burst"
+          class="slot frame"
+          aria-label="雷霆冲击"
+          title="雷霆冲击 E"
+        >
+          <i id="blast"></i><em></em><small>E</small>
+        </button>
+      </div>
+      <div id="hint" class="frame">
+        <div class="keyset">
+          <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>
+        </div>
+        <span id="guide">或拖动开航</span><span class="sep">◆</span>自动开火
+      </div>
+      <canvas id="radar" width="84" height="84"></canvas>
+      <div id="notice"></div>
+      <div id="boss">
+        <b>深渊之王</b>
+        <div class="bar"><div id="bossHp"></div></div>
+      </div>
+    </div>
+    <div id="veil" hidden><section id="modal" class="frame"></section></div>
+    <script>
+      /*SCRIPT*/
+    </script>
+  </body>
+</html>
